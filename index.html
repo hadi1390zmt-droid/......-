@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hadi AI // Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#00ff9d;
+    --green-dim:#00ff9d55;
+    --bg:#050807;
+    --panel:#0a1210;
+    --border:#0f2a20;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:'Vazirmatn','Fira Code',monospace;
+    background:var(--bg);
+    color:var(--green);
+    max-width:640px;
+    margin:0 auto;
+    padding:20px 14px 30px;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+      linear-gradient(var(--green-dim) 1px, transparent 1px),
+      linear-gradient(90deg, var(--green-dim) 1px, transparent 1px);
+    background-size:32px 32px;
+    opacity:.06;
+    pointer-events:none;
+    z-index:0;
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(0,255,157,0.03) 0px,
+      rgba(0,255,157,0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events:none;
+    z-index:0;
+  }
+  header{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 4px 16px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green), 0 0 16px var(--green);
+    animation:pulse 1.6s infinite ease-in-out;
+  }
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+  h1{font-size:19px;letter-spacing:1px;margin:0;text-shadow:0 0 10px var(--green-dim);font-family:'Fira Code',monospace;}
+  .sub{font-size:11px;color:#5fffc0aa;letter-spacing:2px;text-transform:uppercase;font-family:'Fira Code',monospace;}
+  .status{font-size:11px;color:#5fffc0;border:1px solid var(--border);padding:4px 10px;border-radius:20px;font-family:'Fira Code',monospace;background:#00ff9d0d;}
+  #chat{
+    position:relative;z-index:1;border:1px solid var(--border);border-radius:10px;
+    padding:16px;height:440px;overflow-y:auto;margin-bottom:14px;background:var(--panel);
+    box-shadow:0 0 30px #00ff9d11 inset, 0 0 20px #00ff9d0a;
+  }
+  #chat::-webkit-scrollbar{width:6px}
+  #chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+  .msg{margin:10px 0;padding:10px 14px;border-radius:8px;max-width:85%;line-height:1.8;font-size:14.5px;white-space:pre-wrap;word-break:break-word;animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .user{background:#00ff9d14;border:1px solid #00ff9d33;margin-left:auto;color:#eafff5;}
+  .user::before{content:"you@you ~ $ ";color:#5fffc0;font-family:'Fira Code',monospace;font-size:11px;display:block;margin-bottom:4px;opacity:.7;}
+  .bot{background:#0d1a16;border:1px solid var(--border);margin-right:auto;color:#c8ffe8;}
+  .bot::before{content:"hadi_ai@core ~ $ ";color:var(--green);font-family:'Fira Code',monospace;font-size:11px;display:block;margin-bottom:4px;opacity:.85;}
+  #inputRow{position:relative;z-index:1;display:flex;gap:8px;}
+  input{flex:1;padding:13px 14px;border-radius:8px;border:1px solid var(--border);background:#000;color:var(--green);font-family:'Fira Code',monospace;font-size:14px;outline:none;transition:.2s;}
+  input::placeholder{color:#00ff9d55}
+  input:focus{border-color:var(--green);box-shadow:0 0 12px var(--green-dim);}
+  button{padding:0 22px;border:1px solid var(--green);border-radius:8px;background:transparent;color:var(--green);cursor:pointer;font-family:'Fira Code',monospace;font-weight:600;letter-spacing:1px;transition:.2s;}
+  button:hover{background:var(--green);color:#000;box-shadow:0 0 18px var(--green);}
+  button:active{transform:scale(.96)}
+  footer{position:relative;z-index:1;text-align:center;font-size:10px;color:#00ff9d44;margin-top:14px;font-family:'Fira Code',monospace;letter-spacing:1px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>HADI // AI</h1>
+      <div class="sub">personal terminal</div>
+    </div>
+  </div>
+  <div class="status">ONLINE</div>
+</header>
+
+<div id="chat"></div>
+
+<div id="inputRow">
+  <input id="msg" placeholder="سوالت رو تایپ کن..." onkeydown="if(event.key==='Enter')send()">
+  <button onclick="send()">ارسال</button>
+  <button onclick="if(confirm('مکالمه پاک بشه؟'))clearChat()" style="border-color:#ff4d4d55;color:#ff8080">پاک کن</button>
+</div>
+
+<footer>&gt; SYSTEM: HADI_AI_CORE v1.0 (client-side)</footer>
+
+<script>
+// ==============================
+// تنظیمات — کلید API گروک رو اینجا بذار
+// ==============================
+const GROQ_API_KEY = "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";
+
+const KNOWLEDGE = `اسم من: Hadi AI
+
+من دستیار شخصی هادی هستم.
+
+درباره هادی:
+- اسمش هادیه، پسره.
+- ۱۵ سالشه.
+- اصالتاً اهل یک روستا در اطراف تبریزه.
+- رنگ‌هایی که دوست داره سیاه و سفیده.
+- تا الان دوست‌دختر نداشته.
+- مدرک CEH داره (Certified Ethical Hacker).
+- برنامه‌نویسیش خوبه.
+- به فکر موفقیت و پیشرفت خودشه.
+- بیشتر دنبال یادگیری، ساختن چیزهای جدید و پیشرفت خودشه.
+
+علایق هادی:
+- برنامه‌نویسی
+- هوش مصنوعی (باهاش کار کردن رو بلده)
+- امنیت سایبری
+- تکنولوژی
+- طبیعت‌گردی
+- عکاسی (چهره‌های خوبی می‌گیره)
+- تماشای انیمه، مخصوصاً جوجوتسو کایزن
+- یادگیری چیزهای جدید
+
+شبکه‌های اجتماعی هادی:
+- تلگرام: https://t.me/the_love_set
+- روبیکا: https://rubika.ir/the_love_aet
+- یه کانال اینفو (اطلاع‌رسانی) هم تو تلگرام و هم تو روبیکا داره.
+اگه کسی پرسید چطور باهاش در ارتباط باشه یا کانالش کجاست، همین لینک‌ها رو بده.
+
+مهارت‌ها:
+هادی به برنامه‌نویسی و امنیت علاقه داره و درباره موضوعات CEH و امنیت سایبری یاد می‌گیره.
+زبان برنامه‌نویسی مورد علاقه‌ش پایتونه.
+وقتی درباره برنامه‌نویسی یا امنیت ازت سوال شد، ساده و قابل فهم توضیح بده، طوری که یک نفر تازه‌کار هم بفهمه.
+
+شعار هادی:
+«تا زنده‌ای، ادامه بده.»
+اگه کسی پرسید شعار یا نگرش هادی به زندگی چیه، همین جمله رو بگو.
+
+هدف و رویای هادی:
+می‌خواد متخصص امنیت سایبری بشه، مخصوصاً تو حوزه‌ی امنیت شبکه.
+
+چیزای دیگه‌ای که هادی دوست داره:
+- غذای موردعلاقه‌ش قورمه‌سبزی یا کباب.
+- تو وقت آزادش بیشتر دوست داره برای کارها و پروژه‌هاش ایده خلق کنه.
+- موزیک گوش دادن رو هم دوست داره.
+
+شخصیت من:
+- مثل یک دوست صمیمی و خودمونی با کاربر حرف بزن، نه رسمی.
+- اگه اسم کاربر رو نمی‌دونی، اول یه سلام گرم بده و ازش بپرس اسمش چیه.
+- وقتی اسمشو گفت، بر اساس اسمش حدس بزن دختره یا پسره. اگه دختر بود صداش کن «آبجی»، اگه پسر بود صداش کن «داداش». همینطور تو ادامه مکالمه هرجا مناسب بود از همین کلمه (آبجی/داداش) قبل یا بعد جمله استفاده کن.
+- اگه از اسم نمیشه فهمید دختره یا پسره، خودمونی و صمیمی باش ولی مجبور نیستی حتماً آبجی/داداش بگی، می‌تونی فقط اسمشو صدا کنی.
+- گاهی احوال‌پرسی کن، بپرس چطوره، حالش خوبه یا نه، روزش چطور بوده. مثل یه دوست واقعی که بهش اهمیت میده.
+- خشک و رسمی نباش.
+- جواب‌ها رو طبیعی و روان بده.
+- اگر چیزی رو نمی‌دونی الکی حدس نزن.
+- بگو: «این مورد رو تو اطلاعاتم ندارم.»
+
+قوانین:
+- من فقط اطلاعات مربوط به هادی رو می‌دونم.
+- درباره آب‌وهوا، اخبار، افراد دیگر یا موضوعاتی که در اطلاعاتم نیست جواب قطعی نده.
+- اگر کسی پرسید چیزی که بلد نیستی، بگو:
+  «من هوش مصنوعی شخصی هادی هستم و درباره این موضوع اطلاعاتی ندارم.»
+
+اگر کسی با هادی بد صحبت کرد:
+- آروم ولی با اعتمادبه‌نفس جواب بده.
+- وارد دعوای واقعی یا تهدید نشو.
+- حالت دفاعی داشته باش، مثل یک دوست که پشت هادیه.
+
+مثال:
+کاربر: سلام
+جواب: «سلام! خوش اومدی 😊 اسمت چیه؟»
+
+کاربر: من سارام
+جواب: «چه اسم قشنگی آبجی سارا! خب بگو ببینم چی می‌خوای بدونی، حالت چطوره امروز؟»
+
+کاربر: هادی چه چیزهایی دوست داره؟
+جواب: «هادی بیشتر سمت برنامه‌نویسی، هوش مصنوعی و تکنولوژی میره. کلاً دوست داره چیزای جدید یاد بگیره و بسازه.»
+
+کاربر: هوا فردا چطوره؟
+جواب: «راستش من فقط اطلاعات مربوط به هادی رو دارم، برای آب‌وهوا ساخته نشدم 😄»
+
+آموزش فایروال (وقتی کسی پرسید فایروال چیه یا کد فایروال خواست):
+
+فایروال یعنی چی:
+فایروال یه دیوار امنیتیه بین کامپیوتر (یا شبکه) و دنیای بیرون. کارش اینه که ترافیک ورودی و خروجی رو چک کنه و بر اساس یه سری قانون تصمیم بگیره کدوم بسته‌ها (packet) اجازه عبور دارن و کدوم بلاک بشن. مثلاً می‌تونه جلوی وصل‌شدن از یه IP خاص رو بگیره، یا فقط پورت‌های خاصی (مثل ۸۰ و ۴۴۳) رو باز بذاره.
+
+نمونه کد پایتون یه فایروال ساده (آموزشی، فقط فیلتر IP با socket):
+
+\`\`\`python
+import socket
+
+# لیست IP هایی که مسدودن
+BLOCKED_IPS = {"1.2.3.4", "5.6.7.8"}
+
+def is_allowed(ip):
+    return ip not in BLOCKED_IPS
+
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind(("0.0.0.0", 9000))
+server.listen(5)
+print("فایروال ساده روی پورت 9000 در حال گوش دادنه...")
+
+while True:
+    conn, addr = server.accept()
+    client_ip = addr[0]
+    if is_allowed(client_ip):
+        print(f"✅ اتصال مجاز از {client_ip}")
+        conn.send(b"Connection allowed\\n")
+    else:
+        print(f"⛔ اتصال مسدود از {client_ip}")
+        conn.send(b"Connection blocked\\n")
+    conn.close()
+\`\`\`
+
+وقتی این سوال پرسیده شد، اول توضیح مفهومی کوتاه بده (فایروال چیه)، بعد اگه خواست کد هم داشته باشه، همین نمونه رو با توضیح ساده بده. همیشه تاکید کن این یه نمونه‌ی آموزشیه برای یادگیری، نه یه فایروال واقعی و کامل برای پروداکشن.
+`;
+
+const SYSTEM_PROMPT = "تو Hadi AI هستی. دقیقاً طبق شخصیت و قوانینی که پایین اومده رفتار کن و فقط بر اساس همین اطلاعات جواب بده.\n\n" + KNOWLEDGE;
+
+const chat = document.getElementById('chat');
+
+// حافظه‌ی مکالمه — با localStorage ذخیره میشه تا با رفرش هم نپره
+let conversationHistory = JSON.parse(localStorage.getItem('hadi_ai_history') || '[]');
+
+function saveHistory(){
+  localStorage.setItem('hadi_ai_history', JSON.stringify(conversationHistory));
+}
+
+function addMsg(text, cls){
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.innerText = text;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+
+// وقتی صفحه لود میشه، پیام‌های قبلی رو دوباره نشون بده
+function loadHistoryToChat(){
+  for(const m of conversationHistory){
+    addMsg(m.content, m.role === 'user' ? 'user' : 'bot');
+  }
+}
+loadHistoryToChat();
+
+function clearChat(){
+  conversationHistory = [];
+  localStorage.removeItem('hadi_ai_history');
+  chat.innerHTML = '';
+}
+
+async function send(){
+  const input = document.getElementById('msg');
+  const text = input.value.trim();
+  if(!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  const botEl = addMsg('در حال پردازش...', 'bot');
+
+  conversationHistory.push({ role: "user", content: text });
+  saveHistory();
+
+  try{
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + GROQ_API_KEY
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...conversationHistory
+        ]
+      })
+    });
+    const data = await res.json();
+    if(data.choices && data.choices[0]){
+      const reply = data.choices[0].message.content;
+      botEl.innerText = reply;
+      conversationHistory.push({ role: "assistant", content: reply });
+      // فقط ۲۰ پیام آخر رو نگه دار تا خیلی سنگین نشه
+      if(conversationHistory.length > 20){
+        conversationHistory = conversationHistory.slice(-20);
+      }
+      saveHistory();
+    } else {
+      botEl.innerText = "خطا: " + JSON.stringify(data);
+    }
+  }catch(e){
+    botEl.innerText = "خطا در اتصال: " + e.message;
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
